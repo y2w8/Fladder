@@ -1,115 +1,52 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:fladder/providers/settings/font_settings_provider.dart';
+
 class FladderFonts {
   static TextTheme rubikTextTheme([TextTheme? textTheme]) {
-    textTheme ??= ThemeData.light().textTheme;
+    return appTextTheme(textTheme: textTheme, fontFamily: FontSettingsModel.rubikFontId);
+  }
+
+  static TextTheme appTextTheme({
+    TextTheme? textTheme,
+    String? fontFamily,
+  }) {
+    final base = textTheme ?? ThemeData.light().textTheme;
+    final resolvedFamily = FontSettingsModel.resolveFontFamily(
+      fontFamily,
+      defaultFontId: FontSettingsModel.rubikFontId,
+    );
+    final isRubik = resolvedFamily == FontSettingsModel.rubikFontId;
+    final fallback = isRubik
+        ? const ['ThmanyahSans']
+        : const ['ThmanyahSans', FontSettingsModel.rubikFontId];
+
+    TextStyle style(double? fontSize, int weightValue, FontWeight weight) {
+      return TextStyle(
+        fontFamily: resolvedFamily,
+        fontFamilyFallback: fallback,
+        fontSize: fontSize,
+        fontWeight: isRubik ? null : weight,
+        fontVariations: isRubik ? [FontVariation('wght', weightValue.toDouble())] : null,
+      );
+    }
 
     return TextTheme(
-      displayLarge: TextStyle(
-        fontFamily: 'Rubik',
-        fontSize: textTheme.displayLarge?.fontSize,
-        fontVariations: [
-          const FontVariation('wght', 300),
-        ],
-      ),
-      displayMedium: TextStyle(
-        fontFamily: 'Rubik',
-        fontSize: textTheme.displayMedium?.fontSize,
-        fontVariations: [
-          const FontVariation('wght', 400),
-        ],
-      ),
-      displaySmall: TextStyle(
-        fontFamily: 'Rubik',
-        fontSize: textTheme.displaySmall?.fontSize,
-        fontVariations: [
-          const FontVariation('wght', 500),
-        ],
-      ),
-      headlineLarge: TextStyle(
-        fontFamily: 'Rubik',
-        fontSize: textTheme.headlineLarge?.fontSize,
-        fontVariations: [
-          const FontVariation('wght', 600),
-        ],
-      ),
-      headlineMedium: TextStyle(
-        fontFamily: 'Rubik',
-        fontSize: textTheme.headlineMedium?.fontSize,
-        fontVariations: [
-          const FontVariation('wght', 700),
-        ],
-      ),
-      headlineSmall: TextStyle(
-        fontFamily: 'Rubik',
-        fontSize: textTheme.headlineSmall?.fontSize,
-        fontVariations: [
-          const FontVariation('wght', 800),
-        ],
-      ),
-      titleLarge: TextStyle(
-        fontFamily: 'Rubik',
-        fontSize: textTheme.titleLarge?.fontSize,
-        fontVariations: [
-          const FontVariation('wght', 400),
-        ],
-      ),
-      titleMedium: TextStyle(
-        fontFamily: 'Rubik',
-        fontSize: textTheme.titleMedium?.fontSize,
-        fontVariations: [
-          const FontVariation('wght', 500),
-        ],
-      ),
-      titleSmall: TextStyle(
-        fontFamily: 'Rubik',
-        fontSize: textTheme.titleSmall?.fontSize,
-        fontVariations: [
-          const FontVariation('wght', 600),
-        ],
-      ),
-      bodyLarge: TextStyle(
-        fontFamily: 'Rubik',
-        fontSize: textTheme.bodyLarge?.fontSize,
-        fontVariations: [
-          const FontVariation('wght', 400),
-        ],
-      ),
-      bodyMedium: TextStyle(
-        fontFamily: 'Rubik',
-        fontSize: textTheme.bodyMedium?.fontSize,
-        fontVariations: [
-          const FontVariation('wght', 500),
-        ],
-      ),
-      bodySmall: TextStyle(
-        fontFamily: 'Rubik',
-        fontSize: textTheme.bodySmall?.fontSize,
-        fontVariations: [
-          const FontVariation('wght', 400),
-        ],
-      ),
-      labelLarge: TextStyle(
-        fontFamily: 'Rubik',
-        fontSize: textTheme.labelLarge?.fontSize,
-        fontVariations: [
-          const FontVariation('wght', 600),
-        ],
-      ),
-      labelMedium: TextStyle(
-        fontFamily: 'Rubik',
-        fontSize: textTheme.labelMedium?.fontSize,
-        fontVariations: [
-          const FontVariation('wght', 500),
-        ],
-      ),
-      labelSmall: TextStyle(
-        fontFamily: 'Rubik',
-        fontSize: textTheme.labelSmall?.fontSize,
-        fontVariations: [
-          const FontVariation('wght', 400),
-        ],
-      ),
+      displayLarge: style(base.displayLarge?.fontSize, 300, FontWeight.w300),
+      displayMedium: style(base.displayMedium?.fontSize, 400, FontWeight.w400),
+      displaySmall: style(base.displaySmall?.fontSize, 500, FontWeight.w500),
+      headlineLarge: style(base.headlineLarge?.fontSize, 600, FontWeight.w600),
+      headlineMedium: style(base.headlineMedium?.fontSize, 700, FontWeight.w700),
+      headlineSmall: style(base.headlineSmall?.fontSize, 800, FontWeight.w800),
+      titleLarge: style(base.titleLarge?.fontSize, 400, FontWeight.w400),
+      titleMedium: style(base.titleMedium?.fontSize, 500, FontWeight.w500),
+      titleSmall: style(base.titleSmall?.fontSize, 600, FontWeight.w600),
+      bodyLarge: style(base.bodyLarge?.fontSize, 400, FontWeight.w400),
+      bodyMedium: style(base.bodyMedium?.fontSize, 500, FontWeight.w500),
+      bodySmall: style(base.bodySmall?.fontSize, 400, FontWeight.w400),
+      labelLarge: style(base.labelLarge?.fontSize, 600, FontWeight.w600),
+      labelMedium: style(base.labelMedium?.fontSize, 500, FontWeight.w500),
+      labelSmall: style(base.labelSmall?.fontSize, 400, FontWeight.w400),
     );
   }
 }

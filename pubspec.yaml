@@ -252,6 +252,19 @@ flutter:
         - asset: assets/fonts/opensans/OpenSans-Italic.ttf
           style: italic
 
+    - family: ThmanyahSans
+      fonts:
+        - asset: assets/fonts/thmanyah/thmanyahsans-Light.otf
+          weight: 300
+        - asset: assets/fonts/thmanyah/thmanyahsans-Regular.otf
+          weight: 400
+        - asset: assets/fonts/thmanyah/thmanyahsans-Medium.otf
+          weight: 500
+        - asset: assets/fonts/thmanyah/thmanyahsans-Bold.otf
+          weight: 700
+        - asset: assets/fonts/thmanyah/thmanyahsans-Black.otf
+          weight: 900
+
 flutter_native_splash:
   color: "#210000"
   color_dark: "#210000"

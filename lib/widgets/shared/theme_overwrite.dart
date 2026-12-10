@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:fladder/providers/settings/client_settings_provider.dart';
+import 'package:fladder/providers/settings/font_settings_provider.dart';
 import 'package:fladder/screens/shared/detail_scaffold.dart';
 import 'package:fladder/theme.dart';
 
@@ -56,11 +57,12 @@ class _ThemeOverwriteState extends ConsumerState<ThemeOverwrite> {
 
     final schemeVariant = ref.watch(clientSettingsProvider.select((value) => value.schemeVariant));
     final amoledBlack = ref.watch(clientSettingsProvider.select((value) => value.amoledBlack));
+    final uiFontFamily = ref.watch(fontSettingsProvider.select((value) => value.uiFontFamily));
     final isDarkTheme = Theme.brightnessOf(context) == Brightness.dark;
     final effectiveColor = widget.image != null ? _dominantColor : widget.color;
     final amoledOverwrite = amoledBlack && isDarkTheme ? Colors.black : null;
 
-    final themeKey = (effectiveColor, Theme.brightnessOf(context), schemeVariant, amoledOverwrite);
+    final themeKey = (effectiveColor, Theme.brightnessOf(context), schemeVariant, amoledOverwrite, uiFontFamily);
     if (effectiveColor != null && themeKey != _cachedThemeKey) {
       final newColorScheme = ColorScheme.fromSeed(
         seedColor: effectiveColor,
@@ -68,7 +70,7 @@ class _ThemeOverwriteState extends ConsumerState<ThemeOverwrite> {
         dynamicSchemeVariant: schemeVariant,
       );
       _cachedThemeKey = themeKey;
-      _cachedTheme = FladderTheme.theme(newColorScheme, schemeVariant).copyWith(
+      _cachedTheme = FladderTheme.theme(newColorScheme, schemeVariant, fontFamily: uiFontFamily).copyWith(
         scaffoldBackgroundColor: amoledOverwrite,
         cardColor: amoledOverwrite,
         canvasColor: amoledOverwrite,

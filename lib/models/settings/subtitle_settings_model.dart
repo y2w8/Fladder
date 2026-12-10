@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:fladder/providers/settings/font_settings_provider.dart';
 import 'package:fladder/providers/settings/subtitle_settings_provider.dart';
 import 'package:fladder/providers/settings/video_player_settings_provider.dart';
 import 'package:fladder/util/color_extensions.dart';
@@ -14,6 +15,7 @@ import 'package:fladder/util/color_extensions.dart';
 class SubtitleSettingsModel {
   final double fontSize;
   final FontWeight fontWeight;
+  final String fontFamily;
   final double verticalOffset;
   final Color color;
   final Color outlineColor;
@@ -23,6 +25,7 @@ class SubtitleSettingsModel {
   const SubtitleSettingsModel({
     this.fontSize = 60,
     this.fontWeight = FontWeight.normal,
+    this.fontFamily = FontSettingsModel.openSansFontId,
     this.verticalOffset = 0.10,
     this.color = Colors.white,
     this.outlineColor = const Color.fromRGBO(0, 0, 0, 0.85),
@@ -34,6 +37,7 @@ class SubtitleSettingsModel {
   SubtitleSettingsModel copyWith({
     double? fontSize,
     FontWeight? fontWeight,
+    String? fontFamily,
     double? verticalOffset,
     Color? color,
     Color? outlineColor,
@@ -44,6 +48,7 @@ class SubtitleSettingsModel {
     return SubtitleSettingsModel(
       fontSize: fontSize ?? this.fontSize,
       fontWeight: fontWeight ?? this.fontWeight,
+      fontFamily: fontFamily ?? this.fontFamily,
       verticalOffset: verticalOffset ?? this.verticalOffset,
       color: color ?? this.color,
       outlineColor: outlineColor ?? this.outlineColor,
@@ -77,11 +82,19 @@ class SubtitleSettingsModel {
   }
 
   TextStyle get style {
+    final resolvedFamily = FontSettingsModel.resolveFontFamily(
+      fontFamily,
+      defaultFontId: FontSettingsModel.openSansFontId,
+    );
     return TextStyle(
       height: 1.4,
       fontSize: fontSize,
       fontWeight: fontWeight,
-      fontFamily: 'OpenSans',
+      fontFamily: resolvedFamily,
+      fontFamilyFallback: const [
+        FontSettingsModel.thmanyahFontId,
+        FontSettingsModel.openSansFontId,
+      ],
       letterSpacing: 0.0,
       wordSpacing: 0.0,
       color: color,
@@ -92,6 +105,7 @@ class SubtitleSettingsModel {
     return <String, dynamic>{
       'fontSize': fontSize,
       'fontWeight': fontWeight.value,
+      'fontFamily': fontFamily,
       'verticalOffset': verticalOffset,
       'color': color.toMap,
       'outlineColor': outlineColor.toMap,
@@ -109,6 +123,7 @@ class SubtitleSettingsModel {
     return const SubtitleSettingsModel().copyWith(
       fontSize: map['fontSize'] as double?,
       fontWeight: FontWeight.values.firstWhereOrNull((element) => element.value == map['fontWeight'] as int?),
+      fontFamily: map['fontFamily'] as String?,
       verticalOffset: map['verticalOffset'] as double?,
       color: colorFromJson(map['color']),
       outlineColor: colorFromJson(map['outlineColor']),
@@ -120,7 +135,7 @@ class SubtitleSettingsModel {
 
   @override
   String toString() {
-    return 'SubtitleSettingsModel(fontSize: $fontSize, fontWeight: $fontWeight, verticalOffset: $verticalOffset, color: $color, outlineColor: $outlineColor, outlineSize: $outlineSize, backGroundColor: $backGroundColor, shadow: $shadow)';
+    return 'SubtitleSettingsModel(fontSize: $fontSize, fontWeight: $fontWeight, fontFamily: $fontFamily, verticalOffset: $verticalOffset, color: $color, outlineColor: $outlineColor, outlineSize: $outlineSize, backGroundColor: $backGroundColor, shadow: $shadow)';
   }
 
   @override
@@ -129,6 +144,7 @@ class SubtitleSettingsModel {
 
     return other.fontSize == fontSize &&
         other.fontWeight == fontWeight &&
+        other.fontFamily == fontFamily &&
         other.verticalOffset == verticalOffset &&
         other.color == color &&
         other.outlineColor == outlineColor &&
@@ -141,6 +157,7 @@ class SubtitleSettingsModel {
   int get hashCode {
     return fontSize.hashCode ^
         fontWeight.hashCode ^
+        fontFamily.hashCode ^
         verticalOffset.hashCode ^
         color.hashCode ^
         outlineColor.hashCode ^

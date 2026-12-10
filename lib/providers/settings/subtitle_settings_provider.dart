@@ -53,6 +53,8 @@ class SubtitleSettingsNotifier extends StateNotifier<SubtitleSettingsModel> {
 
   void setFontWeight(FontWeight? value) => state = state.copyWith(fontWeight: value);
 
+  void setFontFamily(String fontFamily) => state = state.copyWith(fontFamily: fontFamily);
+
   SubtitleSettingsModel setBackGroundOpacity(double value) =>
       state = state.copyWith(backGroundColor: state.backGroundColor.withValues(alpha: value));
 

@@ -42,7 +42,11 @@ class FladderTheme {
         border: Border.all(width: 1, color: Colors.white.withAlpha(45)),
       );
 
-  static ThemeData theme(ColorScheme? colorScheme, DynamicSchemeVariant dynamicSchemeVariant) {
+  static ThemeData theme(
+    ColorScheme? colorScheme,
+    DynamicSchemeVariant dynamicSchemeVariant, {
+    String? fontFamily,
+  }) {
     final ColorScheme? scheme = generateDynamicColourSchemes(colorScheme, dynamicSchemeVariant);
 
     final buttonSides = WidgetStateProperty.resolveWith(
@@ -55,8 +59,9 @@ class FladderTheme {
       },
     );
 
-    final textTheme = FladderFonts.rubikTextTheme(
-      const TextTheme(),
+    final textTheme = FladderFonts.appTextTheme(
+      textTheme: const TextTheme(),
+      fontFamily: fontFamily,
     );
     return ThemeData(
       useMaterial3: true,
@@ -234,6 +239,13 @@ class FladderTheme {
 
   static TextTheme _chineseFont(TextTheme textTheme, Brightness brightness) {
     final base = brightness == Brightness.dark ? Typography.material2021().white : Typography.material2021().black;
-    return base.apply(fontFamilyFallback: SystemChineseFont.fontFamilyFallback).merge(textTheme);
+    final existingFallback = textTheme.bodyMedium?.fontFamilyFallback ?? const <String>[];
+    final combinedFallback = <String>[
+      ...existingFallback,
+      ...SystemChineseFont.fontFamilyFallback,
+    ];
+    return base.apply(fontFamilyFallback: combinedFallback).merge(textTheme).apply(
+          fontFamilyFallback: combinedFallback,
+        );
   }
 }

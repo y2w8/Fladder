@@ -9,6 +9,8 @@ import 'package:fladder/models/items/media_segments_model.dart';
 import 'package:fladder/models/settings/video_player_settings.dart';
 import 'package:fladder/providers/arguments_provider.dart';
 import 'package:fladder/providers/connectivity_provider.dart';
+import 'package:fladder/providers/settings/font_settings_provider.dart';
+import 'package:fladder/providers/settings/subtitle_settings_provider.dart';
 import 'package:fladder/providers/settings/video_player_settings_provider.dart';
 import 'package:fladder/providers/user_provider.dart';
 import 'package:fladder/providers/video_player_provider.dart';
@@ -27,6 +29,7 @@ import 'package:fladder/util/bitrate_helper.dart';
 import 'package:fladder/util/box_fit_extension.dart';
 import 'package:fladder/util/localization_helper.dart';
 import 'package:fladder/widgets/shared/fladder_slider.dart';
+import 'package:fladder/widgets/shared/font_picker_dialog.dart';
 import 'package:fladder/widgets/shared/item_actions.dart';
 import 'package:fladder/wrappers/pip_manager.dart';
 
@@ -452,6 +455,22 @@ class _PlayerSettingsPageState extends ConsumerState<PlayerSettingsPage> {
                       )
                       .toList(),
                 ),
+              SettingsListTile(
+                label: const Text('Subtitle Font'),
+                subLabel: Text(
+                  ref.watch(fontSettingsProvider).displayLabelFor(
+                        ref.watch(subtitleSettingsProvider.select((value) => value.fontFamily)),
+                        defaultFontId: FontSettingsModel.openSansFontId,
+                      ),
+                ),
+                onTap: () => showFontPickerDialog(
+                  context: context,
+                  title: 'Subtitle Font',
+                  selectedFontId: ref.read(subtitleSettingsProvider).fontFamily,
+                  defaultFontId: FontSettingsModel.openSansFontId,
+                  onSelected: (fontId) => ref.read(subtitleSettingsProvider.notifier).setFontFamily(fontId),
+                ),
+              ),
               SettingsListTile(
                 label: Text(context.localized.settingsPlayerCustomSubtitlesTitle),
                 subLabel: Text(context.localized.settingsPlayerCustomSubtitlesDesc),

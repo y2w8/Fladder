@@ -6,6 +6,7 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:fladder/providers/settings/client_settings_provider.dart';
+import 'package:fladder/providers/settings/font_settings_provider.dart';
 import 'package:fladder/theme.dart';
 import 'package:fladder/util/themes_data.dart';
 
@@ -79,17 +80,18 @@ class AdaptiveColorState extends ConsumerState<AdaptiveColor> with WidgetsBindin
     final isLinux = defaultTargetPlatform == TargetPlatform.linux;
     final themeColor = ref.watch(clientSettingsProvider.select((value) => value.themeColor));
     final schemeVariant = ref.watch(clientSettingsProvider.select((value) => value.schemeVariant));
+    final uiFontFamily = ref.watch(fontSettingsProvider.select((value) => value.uiFontFamily));
 
     final fallbackLight = FladderTheme.defaultScheme(Brightness.light);
     final fallbackDark = FladderTheme.defaultScheme(Brightness.dark);
 
     final baseLightTheme = themeColor == null
-        ? FladderTheme.theme(_light ?? fallbackLight, schemeVariant)
-        : FladderTheme.theme(themeColor.schemeLight, schemeVariant);
+        ? FladderTheme.theme(_light ?? fallbackLight, schemeVariant, fontFamily: uiFontFamily)
+        : FladderTheme.theme(themeColor.schemeLight, schemeVariant, fontFamily: uiFontFamily);
 
     final baseDarkTheme = themeColor == null
-        ? FladderTheme.theme(_dark ?? fallbackDark, schemeVariant)
-        : FladderTheme.theme(themeColor.schemeDark, schemeVariant);
+        ? FladderTheme.theme(_dark ?? fallbackDark, schemeVariant, fontFamily: uiFontFamily)
+        : FladderTheme.theme(themeColor.schemeDark, schemeVariant, fontFamily: uiFontFamily);
 
     // Apply fonts
     final lightTheme = isLinux

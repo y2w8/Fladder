@@ -1,0 +1,72 @@
+name: Build Unsigned iOS IPA
+
+on:
+  push:
+    branches:
+      - feat/font-switcher
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch Flutter version
+        run: |
+          FLUTTER_VERSION=$(jq -r '.flutter' .fvmrc)
+          echo "FLUTTER_VERSION=${FLUTTER_VERSION}" >> "$GITHUB_ENV"
+          VERSION_NAME=$(grep '^version:' pubspec.yaml | cut -d ':' -f2 | cut -d '+' -f1 | tr -d ' ')
+          echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2.19.0
+        with:
+          channel: "stable"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+          cache-key: "flutter-:os:-:channel:-:version:-:arch:-:hash:"
+          cache-path: "${{ runner.tool_cache }}/flutter/:channel:-:version:-:arch:"
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Generate localizations & analyze changed files
+        run: |
+          flutter gen-l10n
+          flutter analyze --no-fatal-infos \
+            lib/bootstrap/app_bootstrap.dart \
+            lib/main.dart \
+            lib/models/settings/subtitle_settings_model.dart \
+            lib/providers/settings/font_settings_provider.dart \
+            lib/providers/settings/subtitle_settings_provider.dart \
+            lib/screens/settings/client_sections/client_settings_theme.dart \
+            lib/screens/settings/player_settings_page.dart \
+            lib/screens/video_player/components/video_subtitle_controls.dart \
+            lib/theme.dart \
+            lib/theme/fonts.dart \
+            lib/widgets/shared/adaptive_color.dart \
+            lib/widgets/shared/font_picker_dialog.dart \
+            lib/widgets/shared/theme_overwrite.dart
+
+      - name: Build unsigned iOS archive
+        run: flutter build ipa --no-codesign --flavor production --build-number=${{ github.run_number }}
+
+      - name: Package unsigned IPA
+        run: |
+          cd build/ios/archive/Runner.xcarchive/Products/Applications/
+          mkdir -p Payload
+          mv Runner.app Payload/
+          zip -r "Fladder-v${VERSION_NAME}-fonts-iOS.ipa" Payload
+          ls -lh "Fladder-v${VERSION_NAME}-fonts-iOS.ipa"
+
+      - name: Upload iOS IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fladder-ios-fonts-ipa
+          path: build/ios/archive/Runner.xcarchive/Products/Applications/Fladder-v${{ env.VERSION_NAME }}-fonts-iOS.ipa

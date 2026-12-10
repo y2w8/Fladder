@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fladder/models/settings/arguments_model.dart';
 import 'package:fladder/providers/crash_log_provider.dart';
+import 'package:fladder/providers/settings/font_settings_provider.dart';
 import 'package:fladder/providers/shared_provider.dart';
 import 'package:fladder/src/video_player_helper.g.dart';
 import 'package:fladder/util/application_info.dart';
@@ -35,6 +36,7 @@ class AppBootstrapResult {
     required this.applicationDirectory,
     required this.argumentsModel,
     required this.crashProvider,
+    required this.fontSettings,
   });
 
   final SharedPreferences sharedPreferences;
@@ -42,6 +44,7 @@ class AppBootstrapResult {
   final Directory applicationDirectory;
   final ArgumentsModel argumentsModel;
   final CrashLogNotifier crashProvider;
+  final FontSettingsModel fontSettings;
 }
 
 Future<AppBootstrapResult> bootstrapApplication(List<String> args) async {
@@ -70,6 +73,9 @@ Future<AppBootstrapResult> bootstrapApplication(List<String> args) async {
     applicationDirectory = await getApplicationDocumentsDirectory();
   }
 
+  final fontSettings = readPersistedFontSettings(sharedPreferences);
+  await loadCustomFontsIntoEngine(fontSettings, applicationDirectory);
+
   final applicationInfo = ApplicationInfo(
     name: packageInfo.appName.capitalize(),
     version: packageInfo.version,
@@ -90,6 +96,7 @@ Future<AppBootstrapResult> bootstrapApplication(List<String> args) async {
     applicationDirectory: applicationDirectory,
     argumentsModel: argumentsModel,
     crashProvider: crashProvider,
+    fontSettings: fontSettings,
   );
 }
 

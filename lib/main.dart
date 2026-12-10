@@ -11,6 +11,7 @@ import 'package:fladder/localization_delegates.dart';
 import 'package:fladder/providers/arguments_provider.dart';
 import 'package:fladder/providers/crash_log_provider.dart';
 import 'package:fladder/providers/settings/client_settings_provider.dart';
+import 'package:fladder/providers/settings/font_settings_provider.dart';
 import 'package:fladder/providers/shared_provider.dart';
 import 'package:fladder/providers/sync_provider.dart';
 import 'package:fladder/routes/auto_router.dart';
@@ -39,6 +40,13 @@ void main(List<String> args) async {
         crashLogProvider.overrideWith((ref) => bootstrap.crashProvider),
         argumentsStateProvider.overrideWith((ref) => bootstrap.argumentsModel),
         syncProvider.overrideWith((ref) => SyncNotifier(ref, bootstrap.applicationDirectory)),
+        fontSettingsProvider.overrideWith(
+          (ref) => FontSettingsNotifier(
+            ref,
+            appDocsDir: bootstrap.applicationDirectory,
+            initialState: bootstrap.fontSettings,
+          ),
+        ),
       ],
       child: AdaptiveLayoutBuilder(
         child: (context) => const Main(),

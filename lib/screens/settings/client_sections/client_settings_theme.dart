@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:fladder/providers/settings/client_settings_provider.dart';
+import 'package:fladder/providers/settings/font_settings_provider.dart';
 import 'package:fladder/screens/settings/settings_list_tile.dart';
 import 'package:fladder/screens/settings/widgets/settings_label_divider.dart';
 import 'package:fladder/screens/settings/widgets/settings_list_group.dart';
@@ -11,10 +12,28 @@ import 'package:fladder/util/custom_color_themes.dart';
 import 'package:fladder/util/localization_helper.dart';
 import 'package:fladder/util/option_dialogue.dart';
 import 'package:fladder/util/theme_mode_extension.dart';
+import 'package:fladder/widgets/shared/font_picker_dialog.dart';
 
 List<Widget> buildClientSettingsTheme(BuildContext context, WidgetRef ref) {
   final clientSettings = ref.watch(clientSettingsProvider);
+  final fontSettings = ref.watch(fontSettingsProvider);
   return settingsListGroup(context, SettingsLabelDivider(label: context.localized.theme), [
+    SettingsListTile(
+      label: const Text('App Font'),
+      subLabel: Text(
+        fontSettings.displayLabelFor(
+          fontSettings.uiFontFamily,
+          defaultFontId: FontSettingsModel.rubikFontId,
+        ),
+      ),
+      onTap: () => showFontPickerDialog(
+        context: context,
+        title: 'App Font',
+        selectedFontId: fontSettings.uiFontFamily,
+        defaultFontId: FontSettingsModel.rubikFontId,
+        onSelected: (fontId) => ref.read(fontSettingsProvider.notifier).setUiFont(fontId),
+      ),
+    ),
     SettingsListTile(
       label: Text(context.localized.mode),
       subLabel: Text(clientSettings.themeMode.label(context)),

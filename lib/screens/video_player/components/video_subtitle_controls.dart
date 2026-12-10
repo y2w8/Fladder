@@ -4,6 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 
+import 'package:fladder/providers/settings/font_settings_provider.dart';
 import 'package:fladder/providers/settings/subtitle_settings_provider.dart';
 import 'package:fladder/util/adaptive_layout/adaptive_layout.dart';
 import 'package:fladder/util/focus_provider.dart';
@@ -11,6 +12,7 @@ import 'package:fladder/util/list_padding.dart';
 import 'package:fladder/util/localization_helper.dart';
 import 'package:fladder/util/widget_extensions.dart';
 import 'package:fladder/widgets/shared/fladder_slider.dart';
+import 'package:fladder/widgets/shared/font_picker_dialog.dart';
 
 Future<void> showSubtitleControls({
   required BuildContext context,
@@ -55,6 +57,7 @@ class _VideoSubtitleControlsState extends ConsumerState<VideoSubtitleControls> {
   @override
   Widget build(BuildContext context) {
     final subSettings = ref.watch(subtitleSettingsProvider);
+    final fontSettings = ref.watch(fontSettingsProvider);
     final provider = ref.read(subtitleSettingsProvider.notifier);
     final controlsHidden = hideControls ? false : showPartial;
     return AnimatedContainer(
@@ -119,6 +122,25 @@ class _VideoSubtitleControlsState extends ConsumerState<VideoSubtitleControls> {
                                 child: Text(context.localized.useDefaults),
                               ),
                             ],
+                          ).addVisiblity(controlsHidden),
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.font_download_rounded),
+                            title: const Text('Subtitle Font'),
+                            subtitle: Text(
+                              fontSettings.displayLabelFor(
+                                subSettings.fontFamily,
+                                defaultFontId: FontSettingsModel.openSansFontId,
+                              ),
+                            ),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () => showFontPickerDialog(
+                              context: context,
+                              title: 'Subtitle Font',
+                              selectedFontId: subSettings.fontFamily,
+                              defaultFontId: FontSettingsModel.openSansFontId,
+                              onSelected: (fontId) => provider.setFontFamily(fontId),
+                            ),
                           ).addVisiblity(controlsHidden),
                           SegmentedButton<FontWeight>(
                             showSelectedIcon: false,
