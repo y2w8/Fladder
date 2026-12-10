@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -268,7 +267,7 @@ class FontSettingsNotifier extends StateNotifier<FontSettingsModel> {
           bytes = await sourceFile.readAsBytes();
         }
       }
-      bytes ??= picked.bytes;
+      bytes ??= await picked.readAsBytes();
 
       if (bytes == null || bytes.isEmpty) {
         throw const FormatException('Could not read the selected font file.');
