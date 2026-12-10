@@ -11,24 +11,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-ios-ipa:
-    runs-on: macos-latest
+  analyze:
+    runs-on: ubuntu-latest
+    outputs:
+      flutter_version: ${{ steps.fetch.outputs.flutter_version }}
+      version_name: ${{ steps.fetch.outputs.version_name }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Fetch Flutter version
+        id: fetch
         run: |
           FLUTTER_VERSION=$(jq -r '.flutter' .fvmrc)
-          echo "FLUTTER_VERSION=${FLUTTER_VERSION}" >> "$GITHUB_ENV"
+          echo "flutter_version=${FLUTTER_VERSION}" >> "$GITHUB_OUTPUT"
           VERSION_NAME=$(grep '^version:' pubspec.yaml | cut -d ':' -f2 | cut -d '+' -f1 | tr -d ' ')
-          echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2.19.0
         with:
           channel: "stable"
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version: ${{ steps.fetch.outputs.flutter_version }}
           cache: true
           cache-key: "flutter-:os:-:channel:-:version:-:arch:-:hash:"
           cache-path: "${{ runner.tool_cache }}/flutter/:channel:-:version:-:arch:"
@@ -54,6 +58,25 @@ jobs:
             lib/widgets/shared/font_picker_dialog.dart \
             lib/widgets/shared/theme_overwrite.dart
 
+  build-ios-ipa:
+    needs: [analyze]
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2.19.0
+        with:
+          channel: "stable"
+          flutter-version: ${{ needs.analyze.outputs.flutter_version }}
+          cache: true
+          cache-key: "flutter-:os:-:channel:-:version:-:arch:-:hash:"
+          cache-path: "${{ runner.tool_cache }}/flutter/:channel:-:version:-:arch:"
+
+      - name: Get dependencies
+        run: flutter pub get
+
       - name: Build unsigned iOS archive
         run: flutter build ipa --no-codesign --flavor production --build-number=${{ github.run_number }}
 
@@ -62,11 +85,11 @@ jobs:
           cd build/ios/archive/Runner.xcarchive/Products/Applications/
           mkdir -p Payload
           mv Runner.app Payload/
-          zip -r "Fladder-v${VERSION_NAME}-fonts-iOS.ipa" Payload
-          ls -lh "Fladder-v${VERSION_NAME}-fonts-iOS.ipa"
+          zip -r "Fladder-v${{ needs.analyze.outputs.version_name }}-fonts-iOS.ipa" Payload
+          ls -lh "Fladder-v${{ needs.analyze.outputs.version_name }}-fonts-iOS.ipa"
 
       - name: Upload iOS IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: fladder-ios-fonts-ipa
-          path: build/ios/archive/Runner.xcarchive/Products/Applications/Fladder-v${{ env.VERSION_NAME }}-fonts-iOS.ipa
+          path: build/ios/archive/Runner.xcarchive/Products/Applications/Fladder-v${{ needs.analyze.outputs.version_name }}-fonts-iOS.ipa
