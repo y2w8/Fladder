@@ -269,7 +269,7 @@ class FontSettingsNotifier extends StateNotifier<FontSettingsModel> {
       }
       bytes ??= await picked.readAsBytes();
 
-      if (bytes == null || bytes.isEmpty) {
+      if (bytes.isEmpty) {
         throw const FormatException('Could not read the selected font file.');
       }
 
